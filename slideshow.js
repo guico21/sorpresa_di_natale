@@ -10,7 +10,6 @@
   const elements = {
     revealContinue: document.getElementById('reveal-continue-button'),
     storyTitle: document.getElementById('story-series-title'),
-    counter: document.getElementById('slide-counter'),
     dots: document.getElementById('slide-dots'),
     viewport: document.getElementById('slide-viewport'),
     slide: document.getElementById('story-slide'),
@@ -23,9 +22,16 @@
     questionPrompt: document.getElementById('question-prompt'),
     answers: document.getElementById('answer-options'),
     feedback: document.getElementById('slide-feedback'),
-    previous: document.getElementById('slide-previous'),
-    check: document.getElementById('slide-check'),
-    next: document.getElementById('slide-next'),
+    swipeHint: document.querySelector('.slide-swipe-hint'),
+    giftFinale: document.getElementById('gift-finale'),
+    giftEnvelopeStage: document.getElementById('gift-envelope-stage'),
+    giftEnvelopeButton: document.getElementById('gift-envelope-button'),
+    giftEnvelopeFlap: document.getElementById('gift-envelope-flap'),
+    giftReveal: document.getElementById('gift-reveal'),
+    giftTitle: document.getElementById('gift-title'),
+    giftImage: document.getElementById('gift-image'),
+    giftImageError: document.getElementById('gift-image-error'),
+    giftMessage: document.getElementById('gift-message'),
   };
 
   const TEMPLATE_PATH = 'slideshows/template.json';
@@ -34,10 +40,12 @@
   let activeConfig = null;
   let activeIndex = 0;
   let furthestUnlockedIndex = 0;
-  let selectedAnswers = {};
+  let attemptedWrongAnswers = new Map();
   let correctlyAnswered = new Set();
   let swipeStart = null;
   let configNotice = '';
+  let giftOpening = false;
+  let giftRevealFallback = null;
 
   async function fetchJSON(path) {
     const response = await fetch(path, { cache: 'no-store' });
@@ -53,6 +61,17 @@
     }
     if (config.storyTitle !== undefined && typeof config.storyTitle !== 'string') {
       throw new Error('storyTitle must be a string.');
+    }
+    if (!config.gift || typeof config.gift !== 'object' || Array.isArray(config.gift)) {
+      throw new Error('This scenario needs a gift object for its final envelope reveal.');
+    }
+    if (typeof config.gift.image !== 'string' || !config.gift.image.trim() || !/\.png(?:[?#].*)?$/i.test(config.gift.image)) {
+      throw new Error('gift.image must point to a PNG file.');
+    }
+    for (const field of ['title', 'message', 'imageAlt']) {
+      if (config.gift[field] !== undefined && typeof config.gift[field] !== 'string') {
+        throw new Error(`gift.${field} must be a string.`);
+      }
     }
 
     const ids = new Set();
@@ -73,7 +92,7 @@
 
       if (type === 'question') {
         if (typeof slide.prompt !== 'string' || !slide.prompt.trim()) throw new Error(`${label} is missing its question prompt.`);
-        if (!Array.isArray(slide.options) || slide.options.length < 1 || slide.options.length > 4) {
+        if (!Array.isArray(slide.options) || slide.options.length < 2 || slide.options.length > 4) {
           throw new Error(`${label} must provide between 2 and 4 answer options.`);
         }
         const values = slide.options.map((option) => option && String(option.value));
@@ -116,22 +135,20 @@
   }
 
   function makeDot(index, slide) {
-    const dot = document.createElement('button');
-    dot.type = 'button';
+    const dot = document.createElement('span');
     dot.className = 'slide-dot';
-    dot.setAttribute('aria-label', `Go to slide ${index + 1}: ${slide.title}`);
-    dot.disabled = index > furthestUnlockedIndex;
+    dot.setAttribute('aria-hidden', 'true');
     dot.classList.toggle('is-active', index === activeIndex);
-    dot.classList.toggle('is-locked', index > furthestUnlockedIndex);
-    if (index === activeIndex) dot.setAttribute('aria-current', 'step');
-    dot.addEventListener('click', () => {
-      if (index <= furthestUnlockedIndex) goToSlide(index);
-    });
+    dot.classList.toggle('is-complete', index < activeIndex);
+    dot.title = `Slide ${index + 1}: ${slide.title}`;
     return dot;
   }
 
   function renderDots() {
     elements.dots.replaceChildren();
+    elements.dots.setAttribute('aria-valuemax', String(activeConfig.slides.length));
+    elements.dots.setAttribute('aria-valuenow', String(activeIndex + 1));
+    elements.dots.setAttribute('aria-valuetext', `Slide ${activeIndex + 1} of ${activeConfig.slides.length}`);
     activeConfig.slides.forEach((slide, index) => {
       elements.dots.appendChild(makeDot(index, slide));
     });
@@ -143,30 +160,32 @@
     const isCorrect = correctlyAnswered.has(slide.id || String(activeIndex));
     const atEnd = activeIndex === activeConfig.slides.length - 1;
 
-    elements.counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(activeConfig.slides.length).padStart(2, '0')}`;
-    elements.previous.disabled = activeIndex === 0;
-    elements.next.disabled = isQuestion && !isCorrect;
-    elements.next.innerHTML = atEnd
-      ? 'Finish <span class="button-arrow" aria-hidden="true">✦</span>'
-      : 'Continue <span class="button-arrow" aria-hidden="true">↗</span>';
-    elements.check.classList.toggle('hidden', !isQuestion || isCorrect);
-    const selected = selectedAnswers[slide.id || String(activeIndex)];
-    elements.check.disabled = selected === undefined || selected === null;
     renderDots();
+    if (isQuestion && !isCorrect) {
+      elements.swipeHint.textContent = 'Choose the right answer to unlock the next slide';
+    } else if (atEnd) {
+      elements.swipeHint.textContent = 'Swipe to finish';
+    } else {
+      elements.swipeHint.textContent = 'Swipe to continue';
+    }
   }
 
   function renderAnswerOptions(slide, key) {
     elements.answers.replaceChildren();
-    const selected = selectedAnswers[key];
+    const wrongAnswers = attemptedWrongAnswers.get(key) || new Set();
     const alreadyCorrect = correctlyAnswered.has(key);
 
     slide.options.forEach((option, index) => {
+      const value = String(option.value);
+      const isWrong = wrongAnswers.has(value);
+      const isCorrect = alreadyCorrect && value === String(slide.correctAnswer);
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'answer-option';
-      button.disabled = alreadyCorrect;
-      button.setAttribute('aria-pressed', String(String(selected) === String(option.value)));
-      button.classList.toggle('is-selected', String(selected) === String(option.value));
+      button.disabled = alreadyCorrect || isWrong;
+      button.setAttribute('aria-pressed', String(isCorrect));
+      button.classList.toggle('is-wrong', isWrong);
+      button.classList.toggle('is-correct', isCorrect);
 
       const letter = document.createElement('span');
       letter.className = 'answer-letter';
@@ -174,15 +193,36 @@
       const label = document.createElement('span');
       label.className = 'answer-label';
       label.textContent = option.label;
-      button.append(letter, label);
+      const status = document.createElement('span');
+      status.className = 'answer-status';
+      status.setAttribute('aria-hidden', 'true');
+      status.textContent = isCorrect ? '✓' : isWrong ? '×' : '';
+      button.append(letter, label, status);
 
       button.addEventListener('click', () => {
-        if (correctlyAnswered.has(key)) return;
-        selectedAnswers[key] = option.value;
-        setFeedback('');
-        renderAnswerOptions(slide, key);
-        updateNavigation();
+        if (correctlyAnswered.has(key) || wrongAnswers.has(value)) return;
+
+        if (value === String(slide.correctAnswer)) {
+          correctlyAnswered.add(key);
+          if (activeIndex < activeConfig.slides.length - 1) {
+            furthestUnlockedIndex = Math.max(furthestUnlockedIndex, activeIndex + 1);
+          }
+          setFeedback(slide.correctFeedback || 'That is right. A little more Christmas magic awaits.', 'correct');
+          renderAnswerOptions(slide, key);
+          updateNavigation();
+          return;
+        }
+
+        wrongAnswers.add(value);
+        attemptedWrongAnswers.set(key, wrongAnswers);
+        button.disabled = true;
+        button.classList.add('is-wrong', 'is-wobbling');
+        status.textContent = '×';
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('animationend', () => button.classList.remove('is-wobbling'), { once: true });
+        setFeedback(slide.incorrectFeedback || 'Not quite. That answer is closed. Try another one.', 'error');
       });
+
       elements.answers.appendChild(button);
     });
   }
@@ -261,45 +301,84 @@
     if (activeIndex > 0) goToSlide(activeIndex - 1, 'previous');
   }
 
-  function checkAnswer() {
-    if (!activeConfig) return;
-    const slide = activeConfig.slides[activeIndex];
-    if ((slide.type || 'story') !== 'question') return;
-    const key = slide.id || String(activeIndex);
-    const chosen = selectedAnswers[key];
-    if (chosen === undefined || chosen === null || String(chosen) === '') return;
-
-    if (String(chosen) === String(slide.correctAnswer)) {
-      correctlyAnswered.add(key);
-      if (activeIndex < activeConfig.slides.length - 1) {
-        furthestUnlockedIndex = Math.max(furthestUnlockedIndex, activeIndex + 1);
-      }
-      setFeedback(slide.correctFeedback || 'Correct. You have unlocked the next page.', 'correct');
-      renderAnswerOptions(slide, key);
-      updateNavigation();
-    } else {
-      setFeedback(slide.incorrectFeedback || 'Not quite. Have another look and try again.', 'error');
-      updateNavigation();
-    }
-  }
-
   function finishSlideshow() {
+    if (!activeConfig) return;
+
+    // The finale is part of the same screen. The visitor taps the floating
+    // envelope, then the sector-specific PNG gift is revealed.
     elements.slide.classList.remove('slide-enter-next', 'slide-enter-previous');
-    window.showChristmasScreen?.('welcome');
+    elements.storyTitle.textContent = 'A LITTLE GIFT FOR YOU';
+    elements.dots.classList.add('hidden');
+    elements.viewport.classList.add('hidden');
+    elements.feedback.classList.add('hidden');
+    elements.swipeHint.classList.add('hidden');
+    elements.giftEnvelopeStage.classList.remove('hidden');
+    elements.giftReveal.classList.add('hidden');
+    elements.giftFinale.classList.remove('hidden');
+    elements.giftEnvelopeButton.disabled = false;
+    elements.giftEnvelopeButton.classList.remove('is-opening');
+    elements.giftTitle.textContent = activeConfig.gift.title || 'A little gift for you.';
+    elements.giftImage.removeAttribute('src');
+    elements.giftImage.classList.remove('hidden');
+    elements.giftImageError.classList.add('hidden');
+    elements.giftImage.alt = activeConfig.gift.imageAlt || 'Your Christmas present';
+    elements.giftMessage.textContent = activeConfig.gift.message || '';
+    elements.giftMessage.classList.toggle('hidden', !activeConfig.gift.message);
+    giftOpening = false;
+    if (giftRevealFallback !== null) {
+      window.clearTimeout(giftRevealFallback);
+      giftRevealFallback = null;
+    }
+
     window.demographicResult = null;
     profile = null;
-    activeConfig = null;
     configPromise = null;
-    activeIndex = 0;
-    furthestUnlockedIndex = 0;
-    selectedAnswers = {};
-    correctlyAnswered = new Set();
-    configNotice = '';
+  }
+
+  function revealGift() {
+    if (!giftOpening || !activeConfig?.gift) return;
+    giftOpening = false;
+    if (giftRevealFallback !== null) {
+      window.clearTimeout(giftRevealFallback);
+      giftRevealFallback = null;
+    }
+
+    elements.giftEnvelopeStage.classList.add('hidden');
+    elements.giftReveal.classList.remove('hidden');
+    elements.giftReveal.classList.remove('gift-reveal-enter');
+    void elements.giftReveal.offsetWidth;
+    elements.giftReveal.classList.add('gift-reveal-enter');
+    elements.giftImage.classList.remove('hidden');
+    elements.giftImageError.classList.add('hidden');
+    elements.giftImage.src = activeConfig.gift.image;
+  }
+
+  function openGift() {
+    if (giftOpening || !activeConfig?.gift) return;
+    giftOpening = true;
+    elements.giftEnvelopeButton.disabled = true;
+    elements.giftEnvelopeButton.setAttribute('aria-expanded', 'true');
+    elements.giftEnvelopeButton.classList.add('is-opening');
+
+    elements.giftEnvelopeFlap.addEventListener('animationend', (event) => {
+      if (event.target === elements.giftEnvelopeFlap && event.animationName === 'gift-flap-open') {
+        revealGift();
+      }
+    }, { once: true });
+
+    // The fallback also covers browsers that suppress animation events.
+    giftRevealFallback = window.setTimeout(revealGift, 1100);
   }
 
   function renderLoadError(error) {
     activeConfig = {
       storyTitle: 'A CHRISTMAS MOMENT',
+      gift: {
+        image: 'assets/gifts/placeholder.png',
+        title: 'A little gift for you.',
+        message: 'Merry Christmas!',
+        imageAlt: 'A Christmas present illustration',
+      },
       slides: [{
         id: 'configuration-error',
         type: 'story',
@@ -317,23 +396,24 @@
   async function openSlideshow() {
     if (!profile) return;
     elements.revealContinue.disabled = true;
-    elements.previous.disabled = true;
-    elements.check.disabled = true;
-    elements.next.disabled = true;
     window.dispatchEvent(new CustomEvent('christmas-slideshow-opened'));
     window.showChristmasScreen?.('slideshow');
+    elements.giftFinale.classList.add('hidden');
+    elements.dots.classList.remove('hidden');
+    elements.viewport.classList.remove('hidden');
+    elements.feedback.classList.remove('hidden');
+    elements.swipeHint.classList.remove('hidden');
     elements.storyTitle.textContent = 'A CHRISTMAS MOMENT';
     elements.title.textContent = 'Preparing your story…';
     elements.text.textContent = 'Gathering a little festive magic.';
     elements.dots.replaceChildren();
-    elements.counter.textContent = '…';
     setFeedback('');
 
     try {
       activeConfig = await (configPromise || loadScenarioConfig(profile));
       activeIndex = 0;
       furthestUnlockedIndex = 0;
-      selectedAnswers = {};
+      attemptedWrongAnswers = new Map();
       correctlyAnswered = new Set();
       elements.storyTitle.textContent = activeConfig.storyTitle || 'A CHRISTMAS MOMENT';
       renderSlide();
@@ -346,9 +426,11 @@
   }
 
   elements.revealContinue.addEventListener('click', openSlideshow);
-  elements.previous.addEventListener('click', goBack);
-  elements.next.addEventListener('click', goForward);
-  elements.check.addEventListener('click', checkAnswer);
+  elements.giftEnvelopeButton.addEventListener('click', openGift);
+  elements.giftImage.addEventListener('error', () => {
+    elements.giftImage.classList.add('hidden');
+    elements.giftImageError.classList.remove('hidden');
+  });
 
   elements.viewport.addEventListener('pointerdown', (event) => {
     swipeStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };

@@ -16,14 +16,26 @@
       "text": "This is a sample question slide. Replace the prompt and answer options in this scenario's JSON file.",
       "prompt": "Which answer should unlock the next page?",
       "options": [
-        { "value": "answer-a", "label": "Option A" },
-        { "value": "answer-b", "label": "Option B" },
-        { "value": "answer-c", "label": "Option C" },
-        { "value": "answer-d", "label": "Option D" }
+        {
+          "value": "answer-a",
+          "label": "Option A"
+        },
+        {
+          "value": "answer-b",
+          "label": "Option B"
+        },
+        {
+          "value": "answer-c",
+          "label": "Option C"
+        },
+        {
+          "value": "answer-d",
+          "label": "Option D"
+        }
       ],
       "correctAnswer": "answer-b",
       "correctFeedback": "That's right. A little more Christmas magic awaits.",
-      "incorrectFeedback": "Not quite. Have another go."
+      "incorrectFeedback": "Not quite. That choice is closed. Try another one."
     },
     {
       "id": "closing",
@@ -32,5 +44,11 @@
       "title": "And the magic goes on.",
       "text": "Use this final slide for the message, reveal or ending you want this audience to see."
     }
-  ]
+  ],
+  "gift": {
+    "image": "assets/gifts/woman_under_40.png",
+    "imageAlt": "A Christmas present waiting to be opened",
+    "title": "A little gift for you.",
+    "message": "A little something to make your Christmas brighter. Merry Christmas!"
+  }
 }

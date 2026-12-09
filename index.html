@@ -104,11 +104,7 @@
           <span class="topline-star">✳</span>
         </div>
 
-        <div class="slide-progress-line">
-          <span class="slide-progress-label">YOUR STORY</span>
-          <span class="slide-counter" id="slide-counter">01 / 01</span>
-        </div>
-        <div class="slide-dots" id="slide-dots" role="group" aria-label="Story progress"></div>
+        <div class="slide-dots" id="slide-dots" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" aria-valuetext="Slide 1 of 1"></div>
 
         <div class="slide-viewport" id="slide-viewport" tabindex="0" aria-label="Story slides. Swipe left or right to navigate.">
           <article class="story-slide" id="story-slide" aria-live="polite">
@@ -128,12 +124,34 @@
 
         <p class="slide-feedback" id="slide-feedback" role="status" aria-live="polite"></p>
 
-        <div class="slide-actions">
-          <button class="slide-nav-button slide-previous" id="slide-previous" type="button" disabled>Back</button>
-          <button class="button primary-button slide-check-button hidden" id="slide-check" type="button" disabled>Check answer</button>
-          <button class="button primary-button slide-next-button" id="slide-next" type="button">Continue <span class="button-arrow" aria-hidden="true">↗</span></button>
-        </div>
-        <p class="slide-swipe-hint"><span aria-hidden="true">✧</span> Swipe to explore <span aria-hidden="true">✧</span></p>
+        <p class="slide-swipe-hint"><span aria-hidden="true">✧</span> Swipe to continue <span aria-hidden="true">✧</span></p>
+
+        <section class="gift-finale hidden" id="gift-finale" aria-live="polite" aria-label="Your Christmas gift">
+          <div class="gift-envelope-stage" id="gift-envelope-stage">
+            <p class="gift-eyebrow">A LITTLE SOMETHING FOR YOU</p>
+            <button class="gift-envelope-button" id="gift-envelope-button" type="button" aria-label="Open your Christmas present">
+              <span class="gift-envelope" aria-hidden="true">
+                <span class="gift-envelope-back"></span>
+                <span class="gift-envelope-letter"></span>
+                <span class="gift-envelope-flap" id="gift-envelope-flap"></span>
+                <span class="gift-envelope-front"></span>
+                <span class="gift-envelope-seal">✦</span>
+              </span>
+            </button>
+            <p class="gift-instruction">Tap the envelope to open your gift</p>
+          </div>
+
+          <div class="gift-reveal hidden" id="gift-reveal">
+            <p class="gift-eyebrow">YOUR CHRISTMAS SURPRISE</p>
+            <h1 class="gift-title" id="gift-title">A little gift for you.</h1>
+            <div class="gift-present-wrap">
+              <img class="gift-image" id="gift-image" alt="" decoding="async">
+              <p class="gift-image-error hidden" id="gift-image-error">This present image could not be loaded. Check the gift PNG path in this sector's JSON file.</p>
+            </div>
+            <p class="gift-message" id="gift-message"></p>
+            <p class="gift-finale-signoff">Merry Christmas <span aria-hidden="true">✦</span></p>
+          </div>
+        </section>
       </div>
       <p class="screen-signature" aria-hidden="true">A MOMENT TO REMEMBER <span>·</span> MADE WITH CHRISTMAS MAGIC</p>
     </section>
