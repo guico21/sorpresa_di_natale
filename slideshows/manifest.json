@@ -1,0 +1,11 @@
+{
+  "default": "template.json",
+  "scenarios": {
+    "woman_under_40": "scenarios/woman_under_40.json",
+    "woman_over_40": "scenarios/woman_over_40.json",
+    "man_over_40": "scenarios/man_over_40.json",
+    "man_under_40": "scenarios/man_under_40.json",
+    "woman_exactly_40": "scenarios/woman_exactly_40.json",
+    "man_exactly_40": "scenarios/man_exactly_40.json"
+  }
+}

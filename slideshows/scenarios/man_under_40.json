@@ -1,0 +1,36 @@
+{
+  "storyTitle": "A CHRISTMAS MOMENT",
+  "slides": [
+    {
+      "id": "opening",
+      "type": "story",
+      "eyebrow": "A LITTLE CHRISTMAS STORY",
+      "title": "Your story begins here.",
+      "text": "Replace this text with the opening message for this camera result. Keep it personal, warm and a little magical."
+    },
+    {
+      "id": "christmas-question",
+      "type": "question",
+      "eyebrow": "A LITTLE CHRISTMAS QUIZ",
+      "title": "A question for you.",
+      "text": "This is a sample question slide. Replace the prompt and answer options in this scenario's JSON file.",
+      "prompt": "Which answer should unlock the next page?",
+      "options": [
+        { "value": "answer-a", "label": "Option A" },
+        { "value": "answer-b", "label": "Option B" },
+        { "value": "answer-c", "label": "Option C" },
+        { "value": "answer-d", "label": "Option D" }
+      ],
+      "correctAnswer": "answer-b",
+      "correctFeedback": "That's right. A little more Christmas magic awaits.",
+      "incorrectFeedback": "Not quite. Have another go."
+    },
+    {
+      "id": "closing",
+      "type": "story",
+      "eyebrow": "THE NEXT CHAPTER",
+      "title": "And the magic goes on.",
+      "text": "Use this final slide for the message, reveal or ending you want this audience to see."
+    }
+  ]
+}

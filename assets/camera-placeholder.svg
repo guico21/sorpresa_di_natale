@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <defs>
+    <linearGradient id="frame" x1="42" y1="42" x2="139" y2="139" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8e9c5"/><stop offset="1" stop-color="#c5a36a"/>
+    </linearGradient>
+    <radialGradient id="lens" cx="0" cy="0" r="1" gradientTransform="matrix(36 41 -41 36 66 64)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e9d39f" stop-opacity=".8"/><stop offset="1" stop-color="#d7b978" stop-opacity=".15"/>
+    </radialGradient>
+  </defs>
+  <circle cx="90" cy="90" r="78" stroke="#e9d8af" stroke-opacity=".35"/>
+  <circle cx="90" cy="90" r="68" stroke="#e9d8af" stroke-opacity=".18" stroke-dasharray="2 7"/>
+  <path d="M47 61h20l8-13h30l8 13h20c5 0 9 4 9 9v49c0 5-4 9-9 9H47c-5 0-9-4-9-9V70c0-5 4-9 9-9Z" stroke="url(#frame)" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="90" cy="94" r="25" stroke="#f2dfb6" stroke-width="3"/>
+  <circle cx="90" cy="94" r="17" fill="url(#lens)" stroke="#d7b978" stroke-width="1.5"/>
+  <circle cx="90" cy="94" r="7" fill="#f4dfae" fill-opacity=".78"/>
+  <path d="M51 74h8" stroke="#f7edda" stroke-width="3" stroke-linecap="round"/>
+  <path d="M90 24v13m-7-6h14m-12-5 10 10m0-10L85 36M143 34v11m-6-5h12m-10-4 8 8m0-8-8 8" stroke="#f5e5c1" stroke-width="2" stroke-linecap="round"/>
+  <path d="m31 124 4-4 4 4-4 4-4-4Zm111 17 3-3 3 3-3 3-3-3Z" fill="#d7b978"/>
+</svg>
