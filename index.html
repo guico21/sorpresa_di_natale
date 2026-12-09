@@ -2,39 +2,141 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102b25">
-  <title>A Little Christmas Cheer</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061f19">
+  <meta name="description" content="A little Christmas camera experience. A festive surprise is waiting to be revealed.">
+  <title>Christmas Moment</title>
+  <link rel="preload" href="assets/christmas-hero.svg" as="image" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="slideshow.js"></script>
 </head>
 <body>
-  <div class="snow" aria-hidden="true">
-    <span>✦</span><span>❄</span><span>·</span><span>❅</span><span>✧</span>
-    <span>❄</span><span>·</span><span>✦</span><span>❅</span><span>❄</span>
-    <span>✧</span><span>·</span><span>❄</span><span>✦</span><span>❅</span>
+  <div class="background-scene" aria-hidden="true">
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="ambient-glow"></div>
+    <div class="hanging-ornament ornament-left"><span></span></div>
+    <div class="hanging-ornament ornament-right"><span></span></div>
+    <div class="distant-lights"></div>
   </div>
 
-  <main class="scene">
-    <div class="top-note" aria-hidden="true">A little festive reminder</div>
+  <div class="snowfall" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
 
-    <section class="message-card" aria-label="A Christmas message">
-      <div class="wreath" aria-hidden="true">
-        <span class="wreath-leaf leaf-one"></span>
-        <span class="wreath-leaf leaf-two"></span>
-        <span class="wreath-leaf leaf-three"></span>
-        <span class="wreath-leaf leaf-four"></span>
-        <span class="wreath-berry berry-one"></span>
-        <span class="wreath-berry berry-two"></span>
-        <span class="wreath-berry berry-three"></span>
+  <main class="app-shell">
+    <section class="screen welcome-screen" id="welcome-screen" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <div class="card-inner-frame" aria-hidden="true"></div>
+        <div class="card-topline" aria-hidden="true">
+          <span class="topline-star">✳</span>
+          <span>DECEMBER MAGIC</span>
+          <span class="topline-star">✳</span>
+        </div>
+
+        <img class="hero-art" src="assets/christmas-hero.svg" alt="A red Christmas bauble framed by winter greenery" fetchpriority="high">
+
+        <p class="eyebrow"><span></span>A CHRISTMAS MOMENT<span></span></p>
+        <h1 id="welcome-title">A little <em>magic</em><br>awaits.</h1>
+        <p class="welcome-description">A festive surprise is waiting to be discovered.<br>Come a little closer.</p>
+
+        <button class="button primary-button" id="start-button" type="button">
+          <span>Let's begin</span>
+          <span class="button-arrow" aria-hidden="true">↗</span>
+        </button>
+
+        <p class="welcome-note"><span class="privacy-icon" aria-hidden="true">✦</span>Your camera stays on this device</p>
       </div>
-
-      <p class="eyebrow">A message just for you</p>
-      <h1><span>Marta</span>, you are <span>great</span><i>!</i></h1>
+      <p class="screen-signature" aria-hidden="true">A MOMENT TO REMEMBER <span>·</span> MADE WITH CHRISTMAS MAGIC</p>
     </section>
 
-    <div class="ground-lights" aria-hidden="true">
-      <span></span><span></span><span></span><span></span><span></span>
-    </div>
+    <section class="screen camera-screen hidden" id="camera-screen" aria-labelledby="camera-title">
+      <div class="camera-card">
+        <div class="card-topline camera-topline" aria-hidden="true">
+          <span class="topline-star">✳</span>
+          <span>YOUR MOMENT</span>
+          <span class="topline-star">✳</span>
+        </div>
+        <div class="camera-heading">
+          <p class="eyebrow"><span></span>READY WHEN YOU ARE<span></span></p>
+          <h2 id="camera-title">Look this <em>way.</em></h2>
+          <p class="camera-description">Find a little light and look towards the camera.</p>
+        </div>
+        <div class="camera-frame" id="camera-frame">
+          <video id="camera" autoplay muted playsinline aria-label="Live camera preview"></video>
+          <div class="camera-placeholder" id="camera-placeholder">
+            <img src="assets/camera-placeholder.svg" alt="" aria-hidden="true">
+            <span id="camera-placeholder-title">Camera preview</span>
+            <small>Your preview will appear here</small>
+          </div>
+          <div class="frame-corner corner-tl"></div>
+          <div class="frame-corner corner-tr"></div>
+          <div class="frame-corner corner-bl"></div>
+          <div class="frame-corner corner-br"></div>
+          <div class="name-reveal hidden" id="name-reveal" role="status" aria-live="polite">
+            <div class="name-reveal-content">
+              <span class="reveal-sparkle" aria-hidden="true">✦</span>
+              <p class="reveal-eyebrow">YOUR NAME IS</p>
+              <h3 class="reveal-name" id="reveal-name"></h3>
+              <span class="reveal-sparkle lower-sparkle" aria-hidden="true">✧</span>
+              <button class="button reveal-continue-button" id="reveal-continue-button" type="button">
+                <span>Discover your story</span>
+                <span class="button-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite">Preparing camera…</p>
+        <button class="button secondary-button" id="stop-button" type="button">Cancel</button>
+        <p class="camera-privacy"><span class="privacy-icon" aria-hidden="true">✦</span>Camera processing happens on this device</p>
+      </div>
+    </section>
+
+    <section class="screen slideshow-screen hidden" id="slideshow-screen" aria-labelledby="slide-title">
+      <div class="slideshow-card">
+        <div class="slideshow-card-frame" aria-hidden="true"></div>
+        <div class="card-topline slideshow-topline" aria-hidden="true">
+          <span class="topline-star">✳</span>
+          <span id="story-series-title">A CHRISTMAS MOMENT</span>
+          <span class="topline-star">✳</span>
+        </div>
+
+        <div class="slide-progress-line">
+          <span class="slide-progress-label">YOUR STORY</span>
+          <span class="slide-counter" id="slide-counter">01 / 01</span>
+        </div>
+        <div class="slide-dots" id="slide-dots" role="group" aria-label="Story progress"></div>
+
+        <div class="slide-viewport" id="slide-viewport" tabindex="0" aria-label="Story slides. Swipe left or right to navigate.">
+          <article class="story-slide" id="story-slide" aria-live="polite">
+            <div class="slide-loading-mark" aria-hidden="true">✧</div>
+            <p class="slide-eyebrow">A LITTLE CHRISTMAS MAGIC</p>
+            <h1 class="slide-title" id="slide-title">Preparing your story…</h1>
+            <p class="slide-text" id="slide-text">A little festive surprise is on its way.</p>
+            <div class="slide-image-wrap hidden" id="slide-image-wrap">
+              <img class="slide-image" id="slide-image" alt="">
+            </div>
+            <div class="question-area hidden" id="question-area">
+              <p class="question-prompt" id="question-prompt"></p>
+              <div class="answer-options" id="answer-options" role="group" aria-label="Choose an answer"></div>
+            </div>
+          </article>
+        </div>
+
+        <p class="slide-feedback" id="slide-feedback" role="status" aria-live="polite"></p>
+
+        <div class="slide-actions">
+          <button class="slide-nav-button slide-previous" id="slide-previous" type="button" disabled>Back</button>
+          <button class="button primary-button slide-check-button hidden" id="slide-check" type="button" disabled>Check answer</button>
+          <button class="button primary-button slide-next-button" id="slide-next" type="button">Continue <span class="button-arrow" aria-hidden="true">↗</span></button>
+        </div>
+        <p class="slide-swipe-hint"><span aria-hidden="true">✧</span> Swipe to explore <span aria-hidden="true">✧</span></p>
+      </div>
+      <p class="screen-signature" aria-hidden="true">A MOMENT TO REMEMBER <span>·</span> MADE WITH CHRISTMAS MAGIC</p>
+    </section>
   </main>
 </body>
 </html>
