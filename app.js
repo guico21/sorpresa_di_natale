@@ -30,10 +30,10 @@ const AGE_BRACKET_LABELS = {
 };
 
 const ASSIGNED_NAMES = {
-  woman_under_40: 'giada',
+  woman_under_40: 'Giada! Ben trovata 🎅🏼',
   woman_over_40: 'Pazia',
   man_over_40: 'graziano',
-  man_under_40: 'guido',
+  man_under_40: 'Giada!\nBen trovata 🎅🏼',
 };
 
 const DEFAULT_FACE_BOX = [0.25, 0.15, 0.5, 0.7];
@@ -882,7 +882,7 @@ function revealDetectedName(result) {
 
   nameReveal.classList.add('is-visible');
 
-  setStatus('Detection complete. Your Christmas story is ready.');
+  setStatus(' ');
 
   stopButton.textContent = 'Back to welcome';
   stopButton.dataset.mode = 'back';
@@ -919,9 +919,9 @@ function completeDetection(result, face) {
 
     trackFaceDuringDistortion(runId);
 
-    setStatus(
-      'Face effect active. Look at the camera for a few seconds…',
-    );
+    // setStatus(
+    //   'Face effect active. Look at the camera for a few seconds…',
+    // );
 
     state.distortionRevealTimer = window.setTimeout(() => {
       state.distortionRevealTimer = null;
