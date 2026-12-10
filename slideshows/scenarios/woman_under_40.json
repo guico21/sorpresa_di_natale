@@ -1,41 +1,87 @@
 {
-  "storyTitle": "A CHRISTMAS MOMENT",
+  "storyTitle": "Natale 2026",
   "slides": [
     {
       "id": "opening",
       "type": "story",
-      "eyebrow": "A LITTLE CHRISTMAS STORY",
-      "title": "Your story begins here.",
-      "text": "Replace this text with the opening message for this camera result. Keep it personal, warm and a little magical."
+      "eyebrow": "Un Analisi",
+      "title": "Ti sei comportato bene quest'anno?",
+      "text": "Il 2026 non e' stato un anno facile, pieno di alti e bassi e tanto lavoro. Pero', per assicurarci che sia tutto vero, facciamo un piccolo test."
     },
     {
-      "id": "christmas-question",
+      "id": "christmas-question-1",
       "type": "question",
-      "eyebrow": "A LITTLE CHRISTMAS QUIZ",
-      "title": "A question for you.",
-      "text": "This is a sample question slide. Replace the prompt and answer options in this scenario's JSON file.",
-      "prompt": "Which answer should unlock the next page?",
+      "title": "Domandina 1",
+      "prompt": "Qual'e' il dolce natalizio ufficiale della nazionale italiana di calcio?",
       "options": [
         {
           "value": "answer-a",
-          "label": "Option A"
+          "label": "Panettone"
         },
         {
           "value": "answer-b",
-          "label": "Option B"
+          "label": "Non lo so"
         },
         {
           "value": "answer-c",
-          "label": "Option C"
+          "label": "Pandoro"
         },
         {
           "value": "answer-d",
-          "label": "Option D"
+          "label": "Tortone Fiorentino"
         }
       ],
-      "correctAnswer": "answer-b",
-      "correctFeedback": "That's right. A little more Christmas magic awaits.",
-      "incorrectFeedback": "Not quite. That choice is closed. Try another one."
+      "correctAnswer": "answer-b"
+    },
+    {
+      "id": "christmas-question-2",
+      "type": "question",
+      "title": "Domandina 2",
+      "prompt": "Quante volte, da piccola, Giada ha detto TSTCCT?",
+      "options": [
+        {
+          "value": "answer-a",
+          "label": "Tante"
+        },
+        {
+          "value": "answer-b",
+          "label": "Troppe"
+        },
+        {
+          "value": "answer-c",
+          "label": "Molte"
+        },
+        {
+          "value": "answer-d",
+          "label": "Ho perso il conto"
+        }
+      ],
+      "correctAnswer": "answer-a"
+    },
+    {
+      "id": "christmas-question-3",
+      "type": "question",
+      "title": "Domandina 3",
+      "prompt": "Quante volte, durante un cambio d'aria, Graziano ha urlato 'iiiiiizzza'?",
+      "options": [
+        {
+          "value": "answer-a",
+          "label": "Tante"
+        },
+        {
+          "value": "answer-b",
+          "label": "Troppe"
+        },
+        {
+          "value": "answer-c",
+          "label": "Per cortesia.."
+        },
+        {
+          "value": "answer-d",
+          "label": "Chiedilo a lui"
+        }
+      ],
+      "correctAnswer": "answer-d"
     },
     {
       "id": "closing",
@@ -46,7 +92,7 @@
     }
   ],
   "gift": {
-    "image": "assets/gifts/woman_under_40.png",
+    "image": "assets/gifts/man_under_40.png",
     "imageAlt": "A Christmas present waiting to be opened",
     "title": "A little gift for you.",
     "message": "A little something to make your Christmas brighter. Merry Christmas!"
