@@ -1,67 +1,262 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" fill="none">
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 420 300"
+  fill="none"
+  role="img"
+  aria-labelledby="ornament-title ornament-desc"
+>
+  <title id="ornament-title">Festive Christmas bauble</title>
+  <desc id="ornament-desc">
+    A polished red glass Christmas ornament with a golden star,
+    framed by evergreen branches and delicate festive sparkles.
+  </desc>
+
   <defs>
-    <linearGradient id="pine" x1="24" y1="44" x2="392" y2="254" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#4f9367"/><stop offset=".52" stop-color="#1f613f"/><stop offset="1" stop-color="#0c3829"/>
+    <!-- Evergreen palette -->
+    <linearGradient id="pine" x1="30" y1="50" x2="125" y2="255" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6FA477"/>
+      <stop offset=".48" stop-color="#286744"/>
+      <stop offset="1" stop-color="#123D2D"/>
     </linearGradient>
-    <linearGradient id="pineLight" x1="64" y1="41" x2="180" y2="236" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#78a978"/><stop offset="1" stop-color="#24583a"/>
+
+    <linearGradient id="pine-needles" x1="60" y1="70" x2="115" y2="225" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#91BB85"/>
+      <stop offset="1" stop-color="#36734B"/>
     </linearGradient>
-    <linearGradient id="bauble" x1="135" y1="65" x2="288" y2="250" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#e36c70"/><stop offset=".36" stop-color="#bd3c4d"/><stop offset="1" stop-color="#742234"/>
+
+    <!-- Ornament finish -->
+    <linearGradient id="bauble" x1="145" y1="82" x2="282" y2="248" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0807C"/>
+      <stop offset=".28" stop-color="#D34F59"/>
+      <stop offset=".68" stop-color="#A52F45"/>
+      <stop offset="1" stop-color="#672237"/>
     </linearGradient>
-    <linearGradient id="gold" x1="174" y1="48" x2="242" y2="248" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#f5e3b2"/><stop offset=".45" stop-color="#c6a262"/><stop offset="1" stop-color="#8d693c"/>
-    </linearGradient>
-    <radialGradient id="shine" cx="0" cy="0" r="1" gradientTransform="matrix(60 95 -83 52 161 104)" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fff5e3" stop-opacity=".55"/><stop offset="1" stop-color="#fff5e3" stop-opacity="0"/>
+
+    <radialGradient id="bauble-light" cx="30%" cy="22%" r="85%">
+      <stop stop-color="#FFF1DA" stop-opacity=".48"/>
+      <stop offset=".4" stop-color="#F6A0A0" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#451426" stop-opacity=".28"/>
     </radialGradient>
-    <filter id="softShadow" x="78" y="30" width="264" height="263" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="12"/>
+
+    <linearGradient id="gold" x1="180" y1="48" x2="241" y2="247" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF0C9"/>
+      <stop offset=".28" stop-color="#E6C98C"/>
+      <stop offset=".62" stop-color="#B58A4E"/>
+      <stop offset="1" stop-color="#806036"/>
+    </linearGradient>
+
+    <linearGradient id="star" x1="184" y1="114" x2="238" y2="195" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF5D8"/>
+      <stop offset=".48" stop-color="#F0D397"/>
+      <stop offset="1" stop-color="#C39A5B"/>
+    </linearGradient>
+
+    <radialGradient id="glass-glow" cx="0" cy="0" r="1" gradientTransform="matrix(57 91 -76 48 164 112)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF8EC" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#FFF8EC" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft shadows -->
+    <filter id="ground-shadow" x="85" y="235" width="250" height="52" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="7"/>
     </filter>
-    <filter id="sparkleGlow" x="0" y="0" width="420" height="300" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+
+    <filter id="star-shadow" x="165" y="105" width="90" height="105" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+
+    <filter id="sparkle-glow" x="0" y="0" width="420" height="300" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
     </filter>
   </defs>
 
-  <!-- Fine winter branches frame the ornament. -->
+  <!-- Evergreen branches -->
   <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M37 259C67 222 80 165 89 91M42 220C77 222 98 203 111 176M53 179C82 181 102 161 115 137M69 132C91 132 108 115 119 92M91 87C108 89 122 73 128 58" stroke="url(#pine)" stroke-width="8"/>
-    <path d="M383 259C353 222 340 165 331 91M378 220C343 222 322 203 309 176M367 179C338 181 318 161 305 137M351 132C329 132 312 115 301 92M329 87C312 89 298 73 292 58" stroke="url(#pine)" stroke-width="8"/>
-    <path d="M72 194l-29-12m37-15-30-5m44-20-26-16m40-13-22-19m37-17-17-18M348 194l29-12m-37-15 30-5m-44-20 26-16m-40-13 22-19m-37-17 17-18" stroke="url(#pineLight)" stroke-width="4"/>
-    <path d="M92 235l-28 3m40-27-29-5m45-27-28-12m42-24-24-19m25-21-19-19M328 235l28 3m-40-27 29-5m-45-27 28-12m-42-24 24-19m-25-21 19-19" stroke="#5d9b6b" stroke-width="3" opacity=".8"/>
+    <g id="left-branch">
+      <!-- Main branch -->
+      <path
+        d="M37 263C60 230 75 188 85 147C94 108 99 81 116 57"
+        stroke="url(#pine)"
+        stroke-width="7"
+      />
+
+      <!-- Secondary branches -->
+      <g stroke="url(#pine)" stroke-width="4.5">
+        <path d="M57 224C72 224 86 215 96 201"/>
+        <path d="M68 193C84 192 99 181 106 165"/>
+        <path d="M78 160C94 159 107 148 114 132"/>
+        <path d="M87 126C103 125 116 114 122 98"/>
+        <path d="M98 91C111 91 121 79 127 66"/>
+      </g>
+
+      <!-- Fine needles -->
+      <g stroke="url(#pine-needles)" stroke-width="2.8">
+        <path d="M66 222L40 210M74 216L53 197M84 204L61 194"/>
+        <path d="M78 190L49 181M88 184L65 166M98 174L73 165"/>
+        <path d="M88 157L60 148M98 151L77 132M108 143L84 133"/>
+        <path d="M97 124L72 111M106 119L88 98M116 110L96 101"/>
+        <path d="M108 89L89 75M116 84L105 61M122 77L113 69"/>
+        <path d="M62 237L43 239M76 226L53 229"/>
+      </g>
+    </g>
+
+    <!-- Mirrored evergreen branch -->
+    <use href="#left-branch" transform="translate(420 0) scale(-1 1)"/>
   </g>
 
-  <!-- Soft cast shadow. -->
-  <ellipse cx="210" cy="263" rx="99" ry="13" fill="#173e30" opacity=".14" filter="url(#softShadow)"/>
+  <!-- Ground shadow -->
+  <ellipse
+    cx="210"
+    cy="262"
+    rx="101"
+    ry="11"
+    fill="#173D2D"
+    opacity=".2"
+    filter="url(#ground-shadow)"
+  />
 
-  <!-- Hanging loop and polished cap. -->
-  <path d="M210 13v48" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M198 58c0-7 5-12 12-12s12 5 12 12" stroke="#b58d50" stroke-width="3"/>
-  <path d="M187 61h46l-5 25h-36l-5-25Z" fill="url(#gold)" stroke="#a7834d" stroke-width="1.5"/>
-  <path d="M194 67h32" stroke="#fff0c9" stroke-width="2" opacity=".7"/>
-  <path d="M198 86h24" stroke="#8d673d" stroke-width="2" opacity=".5"/>
+  <!-- Hanging cord -->
+  <path
+    d="M210 12V57"
+    stroke="url(#gold)"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
 
-  <!-- Main glass bauble. -->
-  <circle cx="210" cy="169" r="83" fill="#6c2131" opacity=".2"/>
-  <circle cx="210" cy="165" r="82" fill="url(#bauble)" stroke="url(#gold)" stroke-width="2.5"/>
-  <circle cx="210" cy="165" r="76" stroke="#f8dca6" stroke-opacity=".22" stroke-width="1"/>
-  <circle cx="210" cy="165" r="81" fill="url(#shine)"/>
-  <path d="M151 124c10-21 25-32 44-37" stroke="#ffe0d2" stroke-width="8" stroke-linecap="round" opacity=".42"/>
-  <path d="M143 149c2-9 5-17 10-24" stroke="#fff4e8" stroke-width="3" stroke-linecap="round" opacity=".36"/>
+  <path
+    d="M198 58C198 51 203 46 210 46C217 46 222 51 222 58"
+    stroke="#B58D50"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
 
-  <!-- Decorative gold star in the centre. -->
-  <path d="m210 111 11 31 33 1-26 20 9 32-27-19-27 19 9-32-26-20 33-1 11-31Z" fill="#f2d89e" stroke="#fff0c8" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="m210 122 7 22 23 1-18 14 6 22-18-13-18 13 6-22-18-14 23-1 7-22Z" fill="#fff1cd" opacity=".72"/>
-  <circle cx="210" cy="164" r="4" fill="#fffaf0"/>
+  <!-- Ornamental cap -->
+  <path
+    d="M187 61H233L228 87H192L187 61Z"
+    fill="url(#gold)"
+    stroke="#A68148"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  />
 
-  <!-- Small festive details. -->
-  <g filter="url(#sparkleGlow)" fill="#f7e6bd">
-    <path d="M83 31v21m-10-10h20M76 34l14 14m0-14L76 48" stroke="#f7e6bd" stroke-width="2" stroke-linecap="round"/>
-    <path d="M335 29v17m-8-8h16m-14-6 12 12m0-12-12 12" stroke="#f7e6bd" stroke-width="2" stroke-linecap="round"/>
+  <path d="M194 67H226" stroke="#FFF4D9" stroke-width="2" opacity=".8"/>
+  <path d="M193 73H227" stroke="#9D7543" stroke-width="1" opacity=".35"/>
+  <path d="M198 82H222" stroke="#FFF1CB" stroke-width="1.5" opacity=".45"/>
+
+  <!-- Glass bauble -->
+  <circle cx="210" cy="169" r="83" fill="#421827" opacity=".25"/>
+
+  <circle
+    cx="210"
+    cy="165"
+    r="82"
+    fill="url(#bauble)"
+    stroke="url(#gold)"
+    stroke-width="2.5"
+  />
+
+  <!-- Inner glass edge -->
+  <circle
+    cx="210"
+    cy="165"
+    r="76.5"
+    stroke="#FFE5B9"
+    stroke-width="1"
+    stroke-opacity=".28"
+  />
+
+  <!-- Glass shading -->
+  <circle cx="210" cy="165" r="81" fill="url(#bauble-light)"/>
+  <circle cx="210" cy="165" r="81" fill="url(#glass-glow)"/>
+
+  <!-- Reflections -->
+  <path
+    d="M151 124C161 104 176 91 195 88"
+    stroke="#FFF4E4"
+    stroke-width="7"
+    stroke-linecap="round"
+    opacity=".53"
+  />
+
+  <path
+    d="M143 150C145 140 149 131 154 124"
+    stroke="#FFF9EC"
+    stroke-width="3"
+    stroke-linecap="round"
+    opacity=".5"
+  />
+
+  <path
+    d="M268 199C263 211 253 220 242 225"
+    stroke="#F8B5AA"
+    stroke-width="3"
+    stroke-linecap="round"
+    opacity=".15"
+  />
+
+  <!-- Star shadow -->
+  <path
+    d="M210 111L221 142L254 143L228 163L237 195L210 176L183 195L192 163L166 143L199 142Z"
+    fill="#34131E"
+    opacity=".3"
+    filter="url(#star-shadow)"
+  />
+
+  <!-- Central golden star -->
+  <path
+    d="M210 111L221 142L254 143L228 163L237 195L210 176L183 195L192 163L166 143L199 142Z"
+    fill="url(#star)"
+    stroke="#FFF0C7"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  />
+
+  <!-- Star inner facets -->
+  <path
+    d="M210 122L217 145L240 146L222 160L228 182L210 168L192 182L198 160L180 146L203 145Z"
+    fill="#FFF2CD"
+    opacity=".72"
+  />
+
+  <path
+    d="M210 111L210 122L203 145L199 142Z"
+    fill="#FFF9E8"
+    opacity=".55"
+  />
+
+  <circle cx="210" cy="164" r="3.5" fill="#FFFCF1"/>
+
+  <!-- Festive sparkles -->
+  <g filter="url(#sparkle-glow)" stroke="#FFF0CB" stroke-linecap="round">
+    <g stroke-width="1.8">
+      <path d="M83 31V52M73 41H93M76 34L90 48M90 34L76 48"/>
+      <path d="M335 29V46M327 37.5H343.5M329 31.5L341 43.5M341 31.5L329 43.5"/>
+    </g>
   </g>
-  <g fill="#d7b978">
-    <circle cx="119" cy="224" r="4"/><circle cx="301" cy="226" r="4"/><circle cx="109" cy="48" r="3"/><circle cx="313" cy="55" r="3"/>
-    <circle cx="68" cy="84" r="2.5"/><circle cx="353" cy="83" r="2.5"/><circle cx="145" cy="39" r="2"/><circle cx="274" cy="35" r="2"/>
+
+  <!-- Small gold accents -->
+  <g fill="#D9BD80">
+    <circle cx="119" cy="224" r="3.5"/>
+    <circle cx="301" cy="226" r="3.5"/>
+    <circle cx="109" cy="48" r="2.8"/>
+    <circle cx="313" cy="55" r="2.8"/>
+    <circle cx="68" cy="84" r="2.3"/>
+    <circle cx="353" cy="83" r="2.3"/>
+    <circle cx="145" cy="39" r="1.8"/>
+    <circle cx="274" cy="35" r="1.8"/>
   </g>
-  <path d="M178 253c20 8 44 8 64 0" stroke="#bd9b60" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+
+  <!-- Subtle lower ornament reflection -->
+  <path
+    d="M178 253C198 261 222 261 242 253"
+    stroke="#C8A56B"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    opacity=".6"
+  />
 </svg>
