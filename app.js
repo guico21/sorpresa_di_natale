@@ -11,7 +11,7 @@ const CONFIG = {
 
   faceEffect: {
     enabled: true,
-    revealDelayMs: 4500,
+    revealDelayMs: 2000,
     trackingIntervalMs: 10,
     renderFps: 60,
     renderScale: 1.0,
