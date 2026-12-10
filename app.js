@@ -87,6 +87,7 @@ function makeDemographicResult(face) {
     woman_under_40: 'giada',
     woman_over_40: 'Pazia',
     man_over_40: 'graziano',
+    man_under_40: 'guido',
   };
 
   return {
