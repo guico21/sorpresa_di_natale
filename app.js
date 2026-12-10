@@ -30,10 +30,10 @@ const AGE_BRACKET_LABELS = {
 };
 
 const ASSIGNED_NAMES = {
-  woman_under_40: 'Giada! Ben trovata 🎅🏼',
-  woman_over_40: 'Pazia',
-  man_over_40: 'graziano',
-  man_under_40: 'Giada!\nBen trovata 🎅🏼',
+  woman_under_40: 'Giada 😊',
+  woman_over_40: 'Pazia 😊',
+  man_over_40: 'Graziano 😊',
+  man_under_40: 'Guido 😊',
 };
 
 const DEFAULT_FACE_BOX = [0.25, 0.15, 0.5, 0.7];
