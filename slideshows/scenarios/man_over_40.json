@@ -1,48 +1,176 @@
 {
-  "storyTitle": "A CHRISTMAS MOMENT",
+  "storyTitle": "Natale 2026",
   "slides": [
     {
-      "id": "opening",
+      "id": "opening-1",
       "type": "story",
-      "eyebrow": "A LITTLE CHRISTMAS STORY",
-      "title": "Your story begins here.",
-      "text": "Replace this text with the opening message for this camera result. Keep it personal, warm and a little magical."
+      "eyebrow": "Un Analisi",
+      "title": "Ti sei comportato bene quest'anno?",
+      "text": "Il 2026 non e' stato un anno facile, pieno di alti e bassi e tanto lavoro. Per questo.. ti meriti un regal(in)o"
     },
     {
-      "id": "christmas-question",
+      "id": "opening-2",
+      "type": "story",
+      "eyebrow": "Un piccolo passo",
+      "title": "Le cose vanno conquistate",
+      "text": "Come dice il proverbio: 'Sono le sfide che ci rendono forti ed apprezzare quello che abbiamo', cosi' dovrai superare una piccola sfida per avvicinarti al premio. Pronti?? Viaaaa"
+    },
+    {
+      "id": "christmas-question-1",
       "type": "question",
-      "eyebrow": "A LITTLE CHRISTMAS QUIZ",
-      "title": "A question for you.",
-      "text": "This is a sample question slide. Replace the prompt and answer options in this scenario's JSON file.",
-      "prompt": "Which answer should unlock the next page?",
+      "title": "Domandina 1",
+      "prompt": "Qual'e' il dolce natalizio ufficiale della nazionale italiana di calcio?",
       "options": [
         {
           "value": "answer-a",
-          "label": "Option A"
+          "label": "Panettone"
         },
         {
           "value": "answer-b",
-          "label": "Option B"
+          "label": "Non lo so"
         },
         {
           "value": "answer-c",
-          "label": "Option C"
+          "label": "Pandoro"
         },
         {
           "value": "answer-d",
-          "label": "Option D"
+          "label": "Tortone Fiorentino"
         }
       ],
-      "correctAnswer": "answer-b",
-      "correctFeedback": "That's right. A little more Christmas magic awaits.",
-      "incorrectFeedback": "Not quite. That choice is closed. Try another one."
+      "correctAnswer": "answer-b"
+    },
+    {
+      "id": "christmas-question-2",
+      "type": "question",
+      "title": "Domandina 2",
+      "prompt": "Quante volte, da piccola, Giada ha detto TSTCCT?",
+      "options": [
+        {
+          "value": "answer-a",
+          "label": "Tante"
+        },
+        {
+          "value": "answer-b",
+          "label": "Troppe"
+        },
+        {
+          "value": "answer-c",
+          "label": "Molte"
+        },
+        {
+          "value": "answer-d",
+          "label": "Ho perso il conto"
+        }
+      ],
+      "correctAnswer": "answer-a"
+    },
+    {
+      "id": "christmas-question-3",
+      "type": "question",
+      "title": "Domandina 3",
+      "prompt": "Quante volte, durante un cambio d'aria, Graziano ha urlato 'iiiiiizzza'?",
+      "options": [
+        {
+          "value": "answer-a",
+          "label": "Tante"
+        },
+        {
+          "value": "answer-b",
+          "label": "Troppe"
+        },
+        {
+          "value": "answer-c",
+          "label": "Per cortesia.."
+        },
+        {
+          "value": "answer-d",
+          "label": "Chiedilo a lui"
+        }
+      ],
+      "correctAnswer": "answer-d"
+    },
+    {
+      "id": "christmas-question-4",
+      "type": "question",
+      "title": "Domandina 4",
+      "prompt": "Qual'e' stata la corrente politica che ha definito gli anni dal 1986 ad oggi?",
+      "options": [
+        {
+          "value": "answer-a",
+          "label": "Repubblicano"
+        },
+        {
+          "value": "answer-b",
+          "label": "Liberale"
+        },
+        {
+          "value": "answer-c",
+          "label": "Pazzismo"
+        },
+        {
+          "value": "answer-d",
+          "label": "Imperialismo"
+        }
+      ],
+      "correctAnswer": "answer-c"
+    },
+    {
+      "id": "christmas-question-5",
+      "type": "question",
+      "title": "Domandina 5",
+      "prompt": "Cosa si nasconde nel tratto stomato-intestino di Guido?",
+      "options": [
+        {
+          "value": "answer-a",
+          "label": "Ahhh.. schifu!!"
+        },
+        {
+          "value": "answer-b",
+          "label": "Lasciamo perdere.."
+        },
+        {
+          "value": "answer-c",
+          "label": "Chiama u Negru!"
+        },
+        {
+          "value": "answer-d",
+          "label": "Sapessi"
+        }
+      ],
+      "correctAnswer": "answer-a"
+    },
+    {
+      "id": "christmas-question-6",
+      "type": "question",
+      "title": "Ultima Domandina",
+      "prompt": "Sai di cosa si tratta la sorpresa?",
+      "options": [
+        {
+          "value": "answer-a",
+          "label": "Si"
+        },
+        {
+          "value": "answer-b",
+          "label": "Ho capito"
+        },
+        {
+          "value": "answer-c",
+          "label": "A qquai sulu te aria imu cuntatu!"
+        },
+        {
+          "value": "answer-d",
+          "label": "TSTCTT?"
+        }
+      ],
+      "correctAnswer": "answer-c"
     },
     {
       "id": "closing",
       "type": "story",
       "eyebrow": "THE NEXT CHAPTER",
-      "title": "And the magic goes on.",
-      "text": "Use this final slide for the message, reveal or ending you want this audience to see."
+      "title": "🎄 Buon Natale 🎄",
+      "text": "La tua sorpresa e' ad una distanza di pollice.."
     }
   ],
   "gift": {
