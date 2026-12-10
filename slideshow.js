@@ -166,7 +166,7 @@
     } else if (atEnd) {
       elements.swipeHint.textContent = 'Swipe to finish';
     } else {
-      elements.swipeHint.textContent = 'Swipe to continue';
+      elements.swipeHint.textContent = 'SWIPE →';
     }
   }
 
