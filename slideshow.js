@@ -43,6 +43,8 @@
   let attemptedWrongAnswers = new Map();
   let correctlyAnswered = new Set();
   let swipeStart = null;
+  let swipeTransitioning = false;
+  let swipeTransitionTimer = null;
   let configNotice = '';
   let giftOpening = false;
   let giftRevealFallback = null;
@@ -301,6 +303,136 @@
     if (activeIndex > 0) goToSlide(activeIndex - 1, 'previous');
   }
 
+  function canNavigateForward() {
+    if (!activeConfig) return false;
+    const slide = activeConfig.slides[activeIndex];
+    const key = slide.id || String(activeIndex);
+    const isQuestion = (slide.type || 'story') === 'question';
+    return !isQuestion || correctlyAnswered.has(key);
+  }
+
+  function clearSlideMotion() {
+    elements.slide.classList.remove('is-dragging', 'is-settling');
+    elements.slide.style.removeProperty('transform');
+    elements.slide.style.removeProperty('opacity');
+  }
+
+  function settleDraggedSlide(targetX, onComplete) {
+    if (swipeTransitionTimer !== null) {
+      window.clearTimeout(swipeTransitionTimer);
+      swipeTransitionTimer = null;
+    }
+
+    swipeTransitioning = true;
+    elements.slide.classList.remove('is-dragging');
+    elements.slide.classList.add('is-settling');
+    void elements.slide.offsetWidth;
+    elements.slide.style.transform = `translate3d(${targetX}px, 0, 0)`;
+    elements.slide.style.opacity = targetX === 0 ? '1' : '0.86';
+
+    let completed = false;
+    function finish() {
+      if (completed) return;
+      completed = true;
+      elements.slide.removeEventListener('transitionend', handleTransitionEnd);
+      if (swipeTransitionTimer !== null) {
+        window.clearTimeout(swipeTransitionTimer);
+        swipeTransitionTimer = null;
+      }
+      clearSlideMotion();
+      swipeTransitioning = false;
+      if (typeof onComplete === 'function') onComplete();
+    }
+    function handleTransitionEnd(event) {
+      if (event.target === elements.slide && event.propertyName === 'transform') finish();
+    }
+
+    elements.slide.addEventListener('transitionend', handleTransitionEnd);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+    } else {
+      swipeTransitionTimer = window.setTimeout(finish, 380);
+    }
+  }
+
+  function transitionToSlide(direction) {
+    if (!activeConfig || swipeTransitioning) return;
+
+    const viewportWidth = Math.max(1, elements.viewport.clientWidth);
+    const movingForward = direction === 'next';
+
+    if (movingForward && !canNavigateForward()) {
+      settleDraggedSlide(0);
+      return;
+    }
+    if (!movingForward && activeIndex === 0) {
+      settleDraggedSlide(0);
+      return;
+    }
+
+    // The final slide transitions out before the gift finale is revealed.
+    if (movingForward && activeIndex === activeConfig.slides.length - 1) {
+      settleDraggedSlide(-viewportWidth, goForward);
+      return;
+    }
+
+    if (swipeTransitionTimer !== null) {
+      window.clearTimeout(swipeTransitionTimer);
+      swipeTransitionTimer = null;
+    }
+
+    const outgoing = elements.slide.cloneNode(true);
+    outgoing.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+    outgoing.removeAttribute('id');
+    outgoing.classList.remove('slide-enter-next', 'slide-enter-previous', 'is-dragging', 'is-settling');
+    outgoing.classList.add('slide-transition-clone');
+    outgoing.style.transform = elements.slide.style.transform || 'translate3d(0, 0, 0)';
+    outgoing.style.opacity = elements.slide.style.opacity || '1';
+    elements.viewport.appendChild(outgoing);
+
+    swipeTransitioning = true;
+    const nextIndex = activeIndex + (movingForward ? 1 : -1);
+    goToSlide(nextIndex, direction);
+
+    // Render the incoming slide just outside the viewport, then animate both
+    // slides together for a continuous, finger-like transition.
+    elements.slide.classList.remove('slide-enter-next', 'slide-enter-previous', 'is-dragging');
+    elements.slide.style.transform = `translate3d(${movingForward ? viewportWidth : -viewportWidth}px, 0, 0)`;
+    elements.slide.style.opacity = '1';
+    void elements.slide.offsetWidth;
+    elements.slide.classList.add('is-settling');
+    elements.slide.style.transform = 'translate3d(0, 0, 0)';
+
+    void outgoing.offsetWidth;
+    outgoing.classList.add('is-leaving');
+    outgoing.style.transform = `translate3d(${movingForward ? -viewportWidth : viewportWidth}px, 0, 0)`;
+    outgoing.style.opacity = '0.86';
+
+    let completed = false;
+    function finishTransition() {
+      if (completed) return;
+      completed = true;
+      outgoing.removeEventListener('transitionend', handleTransitionEnd);
+      outgoing.remove();
+      if (swipeTransitionTimer !== null) {
+        window.clearTimeout(swipeTransitionTimer);
+        swipeTransitionTimer = null;
+      }
+      clearSlideMotion();
+      swipeTransitioning = false;
+    }
+    function handleTransitionEnd(event) {
+      if (event.target === outgoing && event.propertyName === 'transform') finishTransition();
+    }
+
+    outgoing.addEventListener('transitionend', handleTransitionEnd);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      finishTransition();
+    } else {
+      swipeTransitionTimer = window.setTimeout(finishTransition, 380);
+    }
+  }
+
   function finishSlideshow() {
     if (!activeConfig) return;
 
@@ -415,6 +547,10 @@
       furthestUnlockedIndex = 0;
       attemptedWrongAnswers = new Map();
       correctlyAnswered = new Set();
+      swipeStart = null;
+      swipeTransitioning = false;
+      clearSlideMotion();
+      elements.viewport.querySelectorAll('.slide-transition-clone').forEach((node) => node.remove());
       elements.storyTitle.textContent = activeConfig.storyTitle || 'A CHRISTMAS MOMENT';
       renderSlide();
     } catch (error) {
@@ -425,6 +561,12 @@
     }
   }
 
+  function isInteractiveTarget(target) {
+    return target instanceof Element && Boolean(target.closest(
+      'button, a, input, textarea, select, [role="button"], [contenteditable="true"]'
+    ));
+  }
+
   elements.revealContinue.addEventListener('click', openSlideshow);
   elements.giftEnvelopeButton.addEventListener('click', openGift);
   elements.giftImage.addEventListener('error', () => {
@@ -432,20 +574,128 @@
     elements.giftImageError.classList.remove('hidden');
   });
 
+  // Pointer-based navigation supports mouse, touch and stylus. Vertical
+  // movement remains native scrolling; horizontal movement drives the slide.
   elements.viewport.addEventListener('pointerdown', (event) => {
-    swipeStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    if (!activeConfig || swipeTransitioning || event.isPrimary === false) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (isInteractiveTarget(event.target)) return;
+
+    swipeStart = {
+      x: event.clientX,
+      y: event.clientY,
+      startTime: performance.now(),
+      pointerId: event.pointerId,
+      horizontal: false,
+      vertical: false,
+    };
   });
-  elements.viewport.addEventListener('pointerup', (event) => {
-    if (!swipeStart || swipeStart.pointerId !== event.pointerId) return;
+
+  elements.viewport.addEventListener('pointermove', (event) => {
+    if (!swipeStart || swipeStart.pointerId !== event.pointerId || swipeTransitioning) return;
+
     const deltaX = event.clientX - swipeStart.x;
     const deltaY = event.clientY - swipeStart.y;
-    swipeStart = null;
-    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return;
-    if (deltaX < 0) goForward();
-    else goBack();
+    const absX = Math.abs(deltaX);
+    const absY = Math.abs(deltaY);
+
+    if (swipeStart.vertical) return;
+
+    if (!swipeStart.horizontal) {
+      if (absY > 12 && absY > absX * 1.15) {
+        swipeStart.vertical = true;
+        return;
+      }
+      if (absX < 8 || absX < absY * 1.15) return;
+
+      swipeStart.horizontal = true;
+      elements.slide.classList.remove('slide-enter-next', 'slide-enter-previous');
+      elements.slide.classList.add('is-dragging');
+
+      // Capture only after a horizontal gesture is established. This avoids
+      // interfering with the browser's normal vertical scrolling behaviour.
+      try {
+        elements.viewport.setPointerCapture(event.pointerId);
+      } catch (error) {
+        // Pointer capture is optional; the gesture can still complete without it.
+      }
+    }
+
+    if (event.cancelable) event.preventDefault();
+
+    const viewportWidth = Math.max(1, elements.viewport.clientWidth);
+    const canMove = deltaX < 0 ? canNavigateForward() : activeIndex > 0;
+    const visualDelta = deltaX * (canMove ? 1 : 0.22);
+    const progress = Math.min(Math.abs(visualDelta) / viewportWidth, 1);
+
+    elements.slide.style.transform = `translate3d(${visualDelta}px, 0, 0)`;
+    elements.slide.style.opacity = String(1 - progress * 0.16);
   });
-  elements.viewport.addEventListener('pointercancel', () => { swipeStart = null; });
+
+  elements.viewport.addEventListener('pointerup', (event) => {
+    if (!swipeStart || swipeStart.pointerId !== event.pointerId) return;
+
+    const gesture = swipeStart;
+    swipeStart = null;
+
+    const deltaX = event.clientX - gesture.x;
+    const deltaY = event.clientY - gesture.y;
+    const absX = Math.abs(deltaX);
+    const absY = Math.abs(deltaY);
+    const elapsed = Math.max(1, performance.now() - gesture.startTime);
+
+    if (gesture.horizontal) {
+      const viewportWidth = Math.max(1, elements.viewport.clientWidth);
+      const swipeThreshold = Math.min(90, Math.max(48, viewportWidth * 0.18));
+      const velocity = absX / elapsed;
+      const completedSwipe = absX >= swipeThreshold || (absX >= 26 && velocity >= 0.55);
+
+      if (!completedSwipe) {
+        settleDraggedSlide(0);
+        return;
+      }
+
+      const direction = deltaX < 0 ? 'next' : 'previous';
+      const allowed = direction === 'next'
+        ? canNavigateForward()
+        : activeIndex > 0;
+
+      if (!allowed) {
+        settleDraggedSlide(0);
+        return;
+      }
+
+      transitionToSlide(direction);
+      return;
+    }
+
+    // A vertical gesture belongs to the scroll container, not navigation.
+    if (gesture.vertical || absY > 10 || absX > 10 || elapsed > 350) return;
+
+    // Tapping either half of the slide viewport changes the page. Answer
+    // buttons and other interactive controls are excluded at pointerdown.
+    const rect = elements.viewport.getBoundingClientRect();
+    if (
+      event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom
+    ) return;
+
+    if (event.clientX >= rect.left + rect.width / 2) {
+      goForward();
+    } else {
+      goBack();
+    }
+  });
+
+  elements.viewport.addEventListener('pointercancel', (event) => {
+    if (!swipeStart || swipeStart.pointerId !== event.pointerId) return;
+    const wasDragging = swipeStart.horizontal;
+    swipeStart = null;
+    if (wasDragging) settleDraggedSlide(0);
+  });
+
   elements.viewport.addEventListener('keydown', (event) => {
+    if (swipeTransitioning) return;
     if (event.key === 'ArrowRight') {
       event.preventDefault();
       goForward();
@@ -454,8 +704,12 @@
       goBack();
     }
   });
+
   elements.viewport.addEventListener('wheel', (event) => {
-    const horizontalDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : (event.shiftKey ? event.deltaY : 0);
+    if (swipeTransitioning) return;
+    const horizontalDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ? event.deltaX
+      : (event.shiftKey ? event.deltaY : 0);
     if (Math.abs(horizontalDelta) < 18) return;
     event.preventDefault();
     if (horizontalDelta > 0) goForward();

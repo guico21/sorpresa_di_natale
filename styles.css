@@ -327,6 +327,7 @@ h1 em, h2 em { color: var(--red); font-weight: 400; }
 .slide-dot.is-active { width: 25px; background: var(--red); }
 .slide-dot.is-complete { background: var(--pine-light); opacity: .9; }
 .slide-viewport {
+  position: relative;
   display: flex;
   min-height: 0;
   flex: 1 1 auto;
@@ -335,15 +336,52 @@ h1 em, h2 em { color: var(--red); font-weight: 400; }
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   scrollbar-width: thin;
   scrollbar-color: rgba(148,121,77,.25) transparent;
   outline: none;
 }
 .slide-viewport:focus-visible { outline: 2px solid rgba(185,54,73,.32); outline-offset: 4px; border-radius: 16px; }
-.story-slide { display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 8px 7px 12px; }
+.story-slide { position: relative; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 8px 7px 12px; }
 .slide-enter-next { animation: story-enter-next .34s cubic-bezier(.2,.8,.2,1) both; }
 .slide-enter-previous { animation: story-enter-previous .34s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Dragging is controlled directly by the slideshow controller. */
+.story-slide.is-dragging {
+  animation: none !important;
+  transition: none !important;
+  will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.story-slide.is-settling {
+  z-index: 1;
+  animation: none !important;
+  transition:
+    transform 300ms cubic-bezier(.22, .75, .2, 1),
+    opacity 300ms ease;
+  will-change: transform, opacity;
+}
+.slide-transition-clone {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: none !important;
+  transition: none;
+  will-change: transform, opacity;
+}
+.slide-transition-clone.is-leaving {
+  transition:
+    transform 300ms cubic-bezier(.22, .75, .2, 1),
+    opacity 300ms ease;
+}
+
 .slide-loading-mark { margin: 0 0 16px; color: #bd985b; font-size: 27px; text-shadow: 0 0 17px rgba(215,185,120,.35); }
 .slide-eyebrow { margin: 0 0 16px; color: var(--red); font-size: 8px; font-weight: 850; letter-spacing: .24em; text-transform: uppercase; }
 .slide-title {
