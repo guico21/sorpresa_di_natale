@@ -336,7 +336,6 @@
     });
   }
 
-
   function renderSlide(direction = 'next') {
     const slide = activeConfig.slides[activeIndex];
     const type = slide.type || 'story';
@@ -410,7 +409,6 @@
 
     updateNavigation();
   }
-
 
   function goToSlide(index, direction) {
     if (!activeConfig || index < 0 || index >= activeConfig.slides.length || index > furthestUnlockedIndex) return;
@@ -611,6 +609,7 @@
     // envelope, then the sector-specific PNG gift is revealed.
     elements.slide.classList.remove('slide-enter-next', 'slide-enter-previous');
     elements.storyTitle.textContent = 'A LITTLE GIFT FOR YOU';
+    elements.storyTitle.classList.add('hidden');
     elements.dots.classList.add('hidden');
     elements.viewport.classList.add('hidden');
     elements.feedback.classList.add('hidden');
@@ -620,13 +619,17 @@
     elements.giftFinale.classList.remove('hidden');
     elements.giftEnvelopeButton.disabled = false;
     elements.giftEnvelopeButton.classList.remove('is-opening');
+
+    // Keep the configured gift copy, but do not display its title or message.
     elements.giftTitle.textContent = activeConfig.gift.title || 'A little gift for you.';
+    elements.giftMessage.textContent = activeConfig.gift.message || '';
+    elements.giftTitle.classList.add('hidden');
+    elements.giftMessage.classList.add('hidden');
+
     elements.giftImage.removeAttribute('src');
     elements.giftImage.classList.remove('hidden');
     elements.giftImageError.classList.add('hidden');
     elements.giftImage.alt = activeConfig.gift.imageAlt || 'Your Christmas present';
-    elements.giftMessage.textContent = activeConfig.gift.message || '';
-    elements.giftMessage.classList.toggle('hidden', !activeConfig.gift.message);
     giftOpening = false;
 
     if (giftRevealFallback !== null) {
@@ -713,6 +716,12 @@
     elements.viewport.classList.remove('hidden');
     elements.feedback.classList.remove('hidden');
     elements.swipeHint.classList.remove('hidden');
+
+    // Restore these elements when a new slideshow starts.
+    elements.storyTitle.classList.remove('hidden');
+    elements.giftTitle.classList.remove('hidden');
+    elements.giftMessage.classList.remove('hidden');
+
     elements.storyTitle.textContent = 'A CHRISTMAS MOMENT';
     elements.title.textContent = 'Preparing your story…';
     elements.text.textContent = 'Gathering a little festive magic.';
