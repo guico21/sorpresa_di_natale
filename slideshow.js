@@ -392,6 +392,10 @@
 
     swipeTransitioning = true;
     const nextIndex = activeIndex + (movingForward ? 1 : -1);
+    // Unlock the next slide before calling goToSlide().
+    if (movingForward) {
+      furthestUnlockedIndex = Math.max(furthestUnlockedIndex, nextIndex);
+    }
     goToSlide(nextIndex, direction);
 
     // Render the incoming slide just outside the viewport, then animate both
