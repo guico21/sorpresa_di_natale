@@ -35,6 +35,7 @@
   };
 
   const TEMPLATE_PATH = 'slideshows/template.json';
+  const QUESTION_AUTO_ADVANCE_DELAY_MS = 1000;
   let profile = null;
   let configPromise = null;
   let activeConfig = null;
@@ -48,6 +49,7 @@
   let configNotice = '';
   let giftOpening = false;
   let giftRevealFallback = null;
+  let questionAutoAdvanceTimer = null;
 
   async function fetchJSON(path) {
     const response = await fetch(path, { cache: 'no-store' });
@@ -58,18 +60,32 @@
   }
 
   function validateConfig(config) {
-    if (!config || typeof config !== 'object' || Array.isArray(config) || !Array.isArray(config.slides) || config.slides.length === 0) {
+    if (
+      !config ||
+      typeof config !== 'object' ||
+      Array.isArray(config) ||
+      !Array.isArray(config.slides) ||
+      config.slides.length === 0
+    ) {
       throw new Error('The slideshow configuration needs a non-empty slides array.');
     }
+
     if (config.storyTitle !== undefined && typeof config.storyTitle !== 'string') {
       throw new Error('storyTitle must be a string.');
     }
+
     if (!config.gift || typeof config.gift !== 'object' || Array.isArray(config.gift)) {
       throw new Error('This scenario needs a gift object for its final envelope reveal.');
     }
-    if (typeof config.gift.image !== 'string' || !config.gift.image.trim() || !/\.png(?:[?#].*)?$/i.test(config.gift.image)) {
+
+    if (
+      typeof config.gift.image !== 'string' ||
+      !config.gift.image.trim() ||
+      !/\.png(?:[?#].*)?$/i.test(config.gift.image)
+    ) {
       throw new Error('gift.image must point to a PNG file.');
     }
+
     for (const field of ['title', 'message', 'imageAlt']) {
       if (config.gift[field] !== undefined && typeof config.gift[field] !== 'string') {
         throw new Error(`gift.${field} must be a string.`);
@@ -77,32 +93,75 @@
     }
 
     const ids = new Set();
+
     config.slides.forEach((slide, index) => {
       const label = `Slide ${index + 1}`;
-      if (!slide || typeof slide !== 'object' || Array.isArray(slide)) throw new Error(`${label} must be an object.`);
-      if (typeof slide.id !== 'string' || !slide.id.trim()) throw new Error(`${label} needs a non-empty id.`);
-      if (ids.has(slide.id)) throw new Error(`The slide id "${slide.id}" is used more than once.`);
+
+      if (!slide || typeof slide !== 'object' || Array.isArray(slide)) {
+        throw new Error(`${label} must be an object.`);
+      }
+
+      if (typeof slide.id !== 'string' || !slide.id.trim()) {
+        throw new Error(`${label} needs a non-empty id.`);
+      }
+
+      if (ids.has(slide.id)) {
+        throw new Error(`The slide id "${slide.id}" is used more than once.`);
+      }
+
       ids.add(slide.id);
-      if (typeof slide.title !== 'string' || !slide.title.trim()) throw new Error(`${label} is missing a title.`);
-      if (slide.text !== undefined && typeof slide.text !== 'string') throw new Error(`${label} text must be a string.`);
-      for (const field of ['eyebrow', 'image', 'imageAlt', 'correctFeedback', 'incorrectFeedback']) {
-        if (slide[field] !== undefined && typeof slide[field] !== 'string') throw new Error(`${label} ${field} must be a string.`);
+
+      if (typeof slide.title !== 'string' || !slide.title.trim()) {
+        throw new Error(`${label} is missing a title.`);
+      }
+
+      if (slide.text !== undefined && typeof slide.text !== 'string') {
+        throw new Error(`${label} text must be a string.`);
+      }
+
+      // These fields remain valid for story slides. Question slides do not render them.
+      for (const field of ['eyebrow', 'image', 'imageAlt']) {
+        if (slide[field] !== undefined && typeof slide[field] !== 'string') {
+          throw new Error(`${label} ${field} must be a string.`);
+        }
       }
 
       const type = slide.type;
-      if (!['story', 'question'].includes(type)) throw new Error(`${label} needs type "story" or "question".`);
+
+      if (!['story', 'question'].includes(type)) {
+        throw new Error(`${label} needs type "story" or "question".`);
+      }
 
       if (type === 'question') {
-        if (typeof slide.prompt !== 'string' || !slide.prompt.trim()) throw new Error(`${label} is missing its question prompt.`);
+        if (typeof slide.prompt !== 'string' || !slide.prompt.trim()) {
+          throw new Error(`${label} is missing its question prompt.`);
+        }
+
         if (!Array.isArray(slide.options) || slide.options.length < 2 || slide.options.length > 4) {
           throw new Error(`${label} must provide between 2 and 4 answer options.`);
         }
+
         const values = slide.options.map((option) => option && String(option.value));
-        if (slide.options.some((option) => !option || typeof option.label !== 'string' || !option.label.trim() || !['string', 'number'].includes(typeof option.value) || String(option.value).trim() === '')) {
+
+        if (
+          slide.options.some((option) =>
+            !option ||
+            typeof option.label !== 'string' ||
+            !option.label.trim() ||
+            !['string', 'number'].includes(typeof option.value) ||
+            String(option.value).trim() === ''
+          )
+        ) {
           throw new Error(`${label} options need a label and a value.`);
         }
-        if (new Set(values).size !== values.length) throw new Error(`${label} answer option values must be unique.`);
-        if (!values.includes(String(slide.correctAnswer))) throw new Error(`${label} correctAnswer must match one of its option values.`);
+
+        if (new Set(values).size !== values.length) {
+          throw new Error(`${label} answer option values must be unique.`);
+        }
+
+        if (!values.includes(String(slide.correctAnswer))) {
+          throw new Error(`${label} correctAnswer must match one of its option values.`);
+        }
       }
     });
 
@@ -111,12 +170,14 @@
 
   async function loadScenarioConfig(result) {
     let manifest;
+
     try {
       manifest = await fetchJSON('slideshows/manifest.json');
     } catch (manifestError) {
       configNotice = `The scenario manifest could not be loaded, so the template is shown instead. ${manifestError.message}`;
       return validateConfig(await fetchJSON(TEMPLATE_PATH));
     }
+
     const scenarioPath = manifest?.scenarios?.[result?.segmentKey] || manifest?.default || 'template.json';
     const path = scenarioPath.startsWith('slideshows/') ? scenarioPath : `slideshows/${scenarioPath}`;
 
@@ -126,6 +187,13 @@
       if (path === TEMPLATE_PATH) throw scenarioError;
       configNotice = `This scenario file could not be used, so the template is shown instead. ${scenarioError.message}`;
       return validateConfig(await fetchJSON(TEMPLATE_PATH));
+    }
+  }
+
+  function clearQuestionAutoAdvance() {
+    if (questionAutoAdvanceTimer !== null) {
+      window.clearTimeout(questionAutoAdvanceTimer);
+      questionAutoAdvanceTimer = null;
     }
   }
 
@@ -163,6 +231,10 @@
     const atEnd = activeIndex === activeConfig.slides.length - 1;
 
     renderDots();
+
+    // Keep the question slide limited to its title, prompt and answer options.
+    elements.swipeHint.classList.toggle('hidden', isQuestion);
+
     if (isQuestion && !isCorrect) {
       elements.swipeHint.textContent = 'Choose the right answer to unlock the next slide';
     } else if (atEnd) {
@@ -174,6 +246,7 @@
 
   function renderAnswerOptions(slide, key) {
     elements.answers.replaceChildren();
+
     const wrongAnswers = attemptedWrongAnswers.get(key) || new Set();
     const alreadyCorrect = correctlyAnswered.has(key);
 
@@ -181,6 +254,7 @@
       const value = String(option.value);
       const isWrong = wrongAnswers.has(value);
       const isCorrect = alreadyCorrect && value === String(slide.correctAnswer);
+
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'answer-option';
@@ -192,13 +266,16 @@
       const letter = document.createElement('span');
       letter.className = 'answer-letter';
       letter.textContent = String.fromCharCode(65 + index);
+
       const label = document.createElement('span');
       label.className = 'answer-label';
       label.textContent = option.label;
+
       const status = document.createElement('span');
       status.className = 'answer-status';
       status.setAttribute('aria-hidden', 'true');
       status.textContent = isCorrect ? '✓' : isWrong ? '×' : '';
+
       button.append(letter, label, status);
 
       button.addEventListener('click', () => {
@@ -206,23 +283,53 @@
 
         if (value === String(slide.correctAnswer)) {
           correctlyAnswered.add(key);
+
           if (activeIndex < activeConfig.slides.length - 1) {
-            furthestUnlockedIndex = Math.max(furthestUnlockedIndex, activeIndex + 1);
+            furthestUnlockedIndex = Math.max(
+              furthestUnlockedIndex,
+              activeIndex + 1
+            );
           }
-          setFeedback(slide.correctFeedback || 'That is right. A little more Christmas magic awaits.', 'correct');
+
+          // A correct answer unlocks navigation without displaying feedback text.
+          // Automatically advance after one second, provided the visitor is
+          // still on this question slide.
           renderAnswerOptions(slide, key);
           updateNavigation();
+          clearQuestionAutoAdvance();
+
+          const answeredSlideIndex = activeIndex;
+          questionAutoAdvanceTimer = window.setTimeout(() => {
+            questionAutoAdvanceTimer = null;
+
+            if (
+              !activeConfig ||
+              activeIndex !== answeredSlideIndex ||
+              !correctlyAnswered.has(key)
+            ) {
+              return;
+            }
+
+            goForward();
+          }, QUESTION_AUTO_ADVANCE_DELAY_MS);
           return;
         }
 
+        // A wrong answer is marked and disabled, with no feedback message.
         wrongAnswers.add(value);
         attemptedWrongAnswers.set(key, wrongAnswers);
+
         button.disabled = true;
         button.classList.add('is-wrong', 'is-wobbling');
+
         status.textContent = '×';
         button.setAttribute('aria-pressed', 'false');
-        button.addEventListener('animationend', () => button.classList.remove('is-wobbling'), { once: true });
-        setFeedback(slide.incorrectFeedback || 'Not quite. That answer is closed. Try another one.', 'error');
+
+        button.addEventListener(
+          'animationend',
+          () => button.classList.remove('is-wobbling'),
+          { once: true }
+        );
       });
 
       elements.answers.appendChild(button);
@@ -234,18 +341,36 @@
     const type = slide.type || 'story';
     const key = slide.id || String(activeIndex);
     const isQuestion = type === 'question';
-    const isCorrect = correctlyAnswered.has(key);
 
-    elements.slide.classList.remove('slide-enter-next', 'slide-enter-previous');
+    elements.slide.classList.remove(
+      'slide-enter-next',
+      'slide-enter-previous'
+    );
+
     void elements.slide.offsetWidth;
-    elements.slide.classList.add(direction === 'previous' ? 'slide-enter-previous' : 'slide-enter-next');
 
-    elements.eyebrow.textContent = slide.eyebrow || (isQuestion ? 'A LITTLE CHRISTMAS QUIZ' : 'A LITTLE CHRISTMAS STORY');
+    elements.slide.classList.add(
+      direction === 'previous'
+        ? 'slide-enter-previous'
+        : 'slide-enter-next'
+    );
+
+    // Question slides do not display an eyebrow.
+    elements.eyebrow.classList.toggle('hidden', isQuestion);
+
+    if (!isQuestion) {
+      elements.eyebrow.textContent = slide.eyebrow || 'A LITTLE CHRISTMAS STORY';
+    }
+
+    // The title is displayed on both story and question slides.
     elements.title.textContent = slide.title;
-    elements.text.textContent = slide.text || '';
-    elements.text.classList.toggle('hidden', !slide.text);
 
-    if (slide.image) {
+    // Question slides do not display the story text.
+    elements.text.textContent = isQuestion ? '' : (slide.text || '');
+    elements.text.classList.toggle('hidden', isQuestion || !slide.text);
+
+    // Question slides display no image, even if an image is present in the JSON.
+    if (!isQuestion && slide.image) {
       elements.image.src = slide.image;
       elements.image.alt = slide.imageAlt || '';
       elements.imageWrap.classList.remove('hidden');
@@ -256,16 +381,14 @@
     }
 
     elements.questionArea.classList.toggle('hidden', !isQuestion);
+
+    // Feedback is hidden completely on question slides, for both right and wrong answers.
+    elements.feedback.classList.toggle('hidden', isQuestion);
+
     if (isQuestion) {
       elements.questionPrompt.textContent = slide.prompt;
       renderAnswerOptions(slide, key);
-      if (isCorrect) {
-        setFeedback(slide.correctFeedback || 'That is the right answer. The next page is waiting.', 'correct');
-      } else if (configNotice) {
-        setFeedback(configNotice, 'note');
-      } else {
-        setFeedback('');
-      }
+      setFeedback('');
     } else if (configNotice) {
       setFeedback(configNotice, 'note');
     } else {
@@ -277,6 +400,7 @@
 
   function goToSlide(index, direction) {
     if (!activeConfig || index < 0 || index >= activeConfig.slides.length || index > furthestUnlockedIndex) return;
+    clearQuestionAutoAdvance();
     const previousIndex = activeIndex;
     activeIndex = index;
     renderSlide(direction || (index < previousIndex ? 'previous' : 'next'));
@@ -285,9 +409,11 @@
 
   function goForward() {
     if (!activeConfig) return;
+
     const slide = activeConfig.slides[activeIndex];
     const isQuestion = (slide.type || 'story') === 'question';
     const key = slide.id || String(activeIndex);
+
     if (isQuestion && !correctlyAnswered.has(key)) return;
 
     if (activeIndex === activeConfig.slides.length - 1) {
@@ -305,9 +431,11 @@
 
   function canNavigateForward() {
     if (!activeConfig) return false;
+
     const slide = activeConfig.slides[activeIndex];
     const key = slide.id || String(activeIndex);
     const isQuestion = (slide.type || 'story') === 'question';
+
     return !isQuestion || correctlyAnswered.has(key);
   }
 
@@ -331,23 +459,29 @@
     elements.slide.style.opacity = targetX === 0 ? '1' : '0.86';
 
     let completed = false;
+
     function finish() {
       if (completed) return;
       completed = true;
       elements.slide.removeEventListener('transitionend', handleTransitionEnd);
+
       if (swipeTransitionTimer !== null) {
         window.clearTimeout(swipeTransitionTimer);
         swipeTransitionTimer = null;
       }
+
       clearSlideMotion();
       swipeTransitioning = false;
+
       if (typeof onComplete === 'function') onComplete();
     }
+
     function handleTransitionEnd(event) {
       if (event.target === elements.slide && event.propertyName === 'transform') finish();
     }
 
     elements.slide.addEventListener('transitionend', handleTransitionEnd);
+
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       finish();
     } else {
@@ -365,6 +499,7 @@
       settleDraggedSlide(0);
       return;
     }
+
     if (!movingForward && activeIndex === 0) {
       settleDraggedSlide(0);
       return;
@@ -384,7 +519,12 @@
     const outgoing = elements.slide.cloneNode(true);
     outgoing.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
     outgoing.removeAttribute('id');
-    outgoing.classList.remove('slide-enter-next', 'slide-enter-previous', 'is-dragging', 'is-settling');
+    outgoing.classList.remove(
+      'slide-enter-next',
+      'slide-enter-previous',
+      'is-dragging',
+      'is-settling'
+    );
     outgoing.classList.add('slide-transition-clone');
     outgoing.style.transform = elements.slide.style.transform || 'translate3d(0, 0, 0)';
     outgoing.style.opacity = elements.slide.style.opacity || '1';
@@ -392,15 +532,21 @@
 
     swipeTransitioning = true;
     const nextIndex = activeIndex + (movingForward ? 1 : -1);
+
     // Unlock the next slide before calling goToSlide().
     if (movingForward) {
       furthestUnlockedIndex = Math.max(furthestUnlockedIndex, nextIndex);
     }
+
     goToSlide(nextIndex, direction);
 
     // Render the incoming slide just outside the viewport, then animate both
     // slides together for a continuous, finger-like transition.
-    elements.slide.classList.remove('slide-enter-next', 'slide-enter-previous', 'is-dragging');
+    elements.slide.classList.remove(
+      'slide-enter-next',
+      'slide-enter-previous',
+      'is-dragging'
+    );
     elements.slide.style.transform = `translate3d(${movingForward ? viewportWidth : -viewportWidth}px, 0, 0)`;
     elements.slide.style.opacity = '1';
     void elements.slide.offsetWidth;
@@ -413,23 +559,28 @@
     outgoing.style.opacity = '0.86';
 
     let completed = false;
+
     function finishTransition() {
       if (completed) return;
       completed = true;
       outgoing.removeEventListener('transitionend', handleTransitionEnd);
       outgoing.remove();
+
       if (swipeTransitionTimer !== null) {
         window.clearTimeout(swipeTransitionTimer);
         swipeTransitionTimer = null;
       }
+
       clearSlideMotion();
       swipeTransitioning = false;
     }
+
     function handleTransitionEnd(event) {
       if (event.target === outgoing && event.propertyName === 'transform') finishTransition();
     }
 
     outgoing.addEventListener('transitionend', handleTransitionEnd);
+
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       finishTransition();
     } else {
@@ -439,6 +590,8 @@
 
   function finishSlideshow() {
     if (!activeConfig) return;
+
+    clearQuestionAutoAdvance();
 
     // The finale is part of the same screen. The visitor taps the floating
     // envelope, then the sector-specific PNG gift is revealed.
@@ -461,6 +614,7 @@
     elements.giftMessage.textContent = activeConfig.gift.message || '';
     elements.giftMessage.classList.toggle('hidden', !activeConfig.gift.message);
     giftOpening = false;
+
     if (giftRevealFallback !== null) {
       window.clearTimeout(giftRevealFallback);
       giftRevealFallback = null;
@@ -473,7 +627,9 @@
 
   function revealGift() {
     if (!giftOpening || !activeConfig?.gift) return;
+
     giftOpening = false;
+
     if (giftRevealFallback !== null) {
       window.clearTimeout(giftRevealFallback);
       giftRevealFallback = null;
@@ -491,6 +647,7 @@
 
   function openGift() {
     if (giftOpening || !activeConfig?.gift) return;
+
     giftOpening = true;
     elements.giftEnvelopeButton.disabled = true;
     elements.giftEnvelopeButton.setAttribute('aria-expanded', 'true');
@@ -523,6 +680,7 @@
         text: `The slideshow configuration could not be loaded. ${error.message} Check the JSON files in the slideshows folder, then refresh this page.`,
       }],
     };
+
     activeIndex = 0;
     furthestUnlockedIndex = 0;
     elements.storyTitle.textContent = activeConfig.storyTitle;
@@ -531,6 +689,8 @@
 
   async function openSlideshow() {
     if (!profile) return;
+
+    clearQuestionAutoAdvance();
     elements.revealContinue.disabled = true;
     window.dispatchEvent(new CustomEvent('christmas-slideshow-opened'));
     window.showChristmasScreen?.('slideshow');
@@ -573,6 +733,7 @@
 
   elements.revealContinue.addEventListener('click', openSlideshow);
   elements.giftEnvelopeButton.addEventListener('click', openGift);
+
   elements.giftImage.addEventListener('error', () => {
     elements.giftImage.classList.add('hidden');
     elements.giftImageError.classList.remove('hidden');
@@ -610,6 +771,7 @@
         swipeStart.vertical = true;
         return;
       }
+
       if (absX < 8 || absX < absY * 1.15) return;
 
       swipeStart.horizontal = true;
@@ -679,6 +841,7 @@
     // Tapping either half of the slide viewport changes the page. Answer
     // buttons and other interactive controls are excluded at pointerdown.
     const rect = elements.viewport.getBoundingClientRect();
+
     if (
       event.clientX < rect.left || event.clientX > rect.right ||
       event.clientY < rect.top || event.clientY > rect.bottom
@@ -693,13 +856,16 @@
 
   elements.viewport.addEventListener('pointercancel', (event) => {
     if (!swipeStart || swipeStart.pointerId !== event.pointerId) return;
+
     const wasDragging = swipeStart.horizontal;
     swipeStart = null;
+
     if (wasDragging) settleDraggedSlide(0);
   });
 
   elements.viewport.addEventListener('keydown', (event) => {
     if (swipeTransitioning) return;
+
     if (event.key === 'ArrowRight') {
       event.preventDefault();
       goForward();
@@ -711,11 +877,15 @@
 
   elements.viewport.addEventListener('wheel', (event) => {
     if (swipeTransitioning) return;
+
     const horizontalDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
       ? event.deltaX
       : (event.shiftKey ? event.deltaY : 0);
+
     if (Math.abs(horizontalDelta) < 18) return;
+
     event.preventDefault();
+
     if (horizontalDelta > 0) goForward();
     else goBack();
   }, { passive: false });
@@ -724,6 +894,7 @@
     profile = event.detail || window.demographicResult || null;
     configNotice = '';
     configPromise = profile ? loadScenarioConfig(profile) : null;
+
     if (configPromise) {
       configPromise.catch((error) => console.error('Could not prepare slideshow:', error));
     }
