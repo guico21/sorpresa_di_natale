@@ -82,7 +82,6 @@ const elements = {
   cameraPlaceholderTitle: document.getElementById('camera-placeholder-title'),
   status: document.getElementById('status'),
   startButton: document.getElementById('start-button'),
-  stopButton: document.getElementById('stop-button'),
   nameReveal: document.getElementById('name-reveal'),
   revealName: document.getElementById('reveal-name'),
 };
@@ -93,7 +92,6 @@ const {
   cameraPlaceholderTitle,
   status,
   startButton,
-  stopButton,
   nameReveal,
   revealName,
 } = elements;
@@ -139,11 +137,6 @@ function setStatus(message) {
 function showCameraPlaceholder(title) {
   cameraPlaceholderTitle.textContent = title;
   cameraFrame.classList.remove('active');
-}
-
-function setBackButton() {
-  stopButton.textContent = 'Back to welcome';
-  stopButton.dataset.mode = 'back';
 }
 
 function clearNameReveal() {
@@ -286,7 +279,6 @@ function showCameraError(error, defaultMessage) {
   showCameraPlaceholder('Camera unavailable');
 
   setStatus(error.message || defaultMessage);
-  setBackButton();
 }
 
 /* =========================================================
@@ -884,9 +876,6 @@ function revealDetectedName(result) {
 
   setStatus(' ');
 
-  stopButton.textContent = 'Back to welcome';
-  stopButton.dataset.mode = 'back';
-
   // Integration point for the questions and slideshow stage.
   window.demographicResult = result;
 
@@ -966,7 +955,7 @@ async function checkFrame(sessionId) {
   try {
     const detection = await state.human.detect(video);
 
-    // Ignore results from a camera session that has since been cancelled.
+    // Ignore results from a camera session that has since ended.
     if (
       sessionId !== state.cameraSession
       || !state.detectionRunning
@@ -1025,11 +1014,6 @@ async function startCamera() {
 
   startButton.disabled = true;
 
-  stopButton.disabled = false;
-  stopButton.textContent = 'Cancel';
-
-  delete stopButton.dataset.mode;
-
   showScreen('camera');
   clearNameReveal();
 
@@ -1054,7 +1038,7 @@ async function startCamera() {
       },
     });
 
-    // The user may have cancelled while the browser was requesting access.
+    // The camera session may have ended while the browser was requesting access.
     if (sessionId !== state.cameraSession) {
       stopStream(newStream);
       return;
@@ -1094,27 +1078,10 @@ async function startCamera() {
 }
 
 /* =========================================================
-   RESET AND EVENT LISTENERS
+   EVENT LISTENERS
 ========================================================= */
 
-function resetForWelcome() {
-  stopCameraTracks();
-
-  startButton.disabled = false;
-
-  stopButton.disabled = false;
-  stopButton.textContent = 'Cancel';
-
-  delete stopButton.dataset.mode;
-
-  clearNameReveal();
-
-  showCameraPlaceholder('Camera preview');
-  showScreen('welcome');
-}
-
 startButton.addEventListener('click', startCamera);
-stopButton.addEventListener('click', resetForWelcome);
 
 window.addEventListener('christmas-slideshow-opened', stopCameraTracks);
 
@@ -1124,8 +1091,6 @@ document.addEventListener('visibilitychange', () => {
 
     showCameraPlaceholder('Camera paused');
     setStatus('Camera stopped because the page is no longer visible.');
-
-    setBackButton();
   }
 });
 
