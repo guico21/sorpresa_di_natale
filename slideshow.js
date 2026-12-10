@@ -336,11 +336,13 @@
     });
   }
 
+
   function renderSlide(direction = 'next') {
     const slide = activeConfig.slides[activeIndex];
     const type = slide.type || 'story';
     const key = slide.id || String(activeIndex);
     const isQuestion = type === 'question';
+    const isClosing = slide.id === 'closing';
 
     elements.slide.classList.remove(
       'slide-enter-next',
@@ -355,22 +357,30 @@
         : 'slide-enter-next'
     );
 
-    // Question slides do not display an eyebrow.
-    elements.eyebrow.classList.toggle('hidden', isQuestion);
+    // Hide eyebrow on question and closing slides.
+    elements.eyebrow.classList.toggle(
+      'hidden',
+      isQuestion || isClosing
+    );
 
-    if (!isQuestion) {
-      elements.eyebrow.textContent = slide.eyebrow || 'A LITTLE CHRISTMAS STORY';
+    if (!isQuestion && !isClosing) {
+      elements.eyebrow.textContent =
+        slide.eyebrow || 'A LITTLE CHRISTMAS STORY';
     }
 
-    // The title is displayed on both story and question slides.
+    // Display the title on every slide.
     elements.title.textContent = slide.title;
 
-    // Question slides do not display the story text.
+    // Display text on story and closing slides.
     elements.text.textContent = isQuestion ? '' : (slide.text || '');
-    elements.text.classList.toggle('hidden', isQuestion || !slide.text);
 
-    // Question slides display no image, even if an image is present in the JSON.
-    if (!isQuestion && slide.image) {
+    elements.text.classList.toggle(
+      'hidden',
+      isQuestion || !slide.text
+    );
+
+    // Closing slides never display images.
+    if (!isQuestion && !isClosing && slide.image) {
       elements.image.src = slide.image;
       elements.image.alt = slide.imageAlt || '';
       elements.imageWrap.classList.remove('hidden');
@@ -382,14 +392,17 @@
 
     elements.questionArea.classList.toggle('hidden', !isQuestion);
 
-    // Feedback is hidden completely on question slides, for both right and wrong answers.
-    elements.feedback.classList.toggle('hidden', isQuestion);
+    // Hide feedback on question and closing slides.
+    elements.feedback.classList.toggle(
+      'hidden',
+      isQuestion || isClosing
+    );
 
     if (isQuestion) {
       elements.questionPrompt.textContent = slide.prompt;
       renderAnswerOptions(slide, key);
       setFeedback('');
-    } else if (configNotice) {
+    } else if (configNotice && !isClosing) {
       setFeedback(configNotice, 'note');
     } else {
       setFeedback('');
@@ -397,6 +410,7 @@
 
     updateNavigation();
   }
+
 
   function goToSlide(index, direction) {
     if (!activeConfig || index < 0 || index >= activeConfig.slides.length || index > furthestUnlockedIndex) return;
